@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crimsonter — Independent Mod Launcher & Registry for GD 2.2091</title>
+  <meta name="description" content="Crimsonter is a standalone Geometry Dash 2.2091 mod launcher and community registry for .crim and .geode mods. Clean matte UI, zero Geode index clutter." />
+  <link rel="icon" type="image/svg+xml" href="assets/crimsonter-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <img src="assets/crimsonter-logo.svg" alt="Crimsonter monogram" class="brand-mark" width="32" height="32" />
+        <span class="brand-name">CRIMSONTER</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#registry">Mod Registry</a>
+        <a href="#upload">Upload Mod</a>
+        <a href="#launcher">Launcher</a>
+        <a href="#license">Open Source</a>
+      </nav>
+      <div class="header-actions">
+        <a href="downloads/Crimsonter-Installer.exe" download class="btn btn-primary btn-sm">Download Installer (.exe)</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot"></span>
+            <span>GD 2.2091 · .crim &amp; .geode Compatible · BSL-1.0</span>
+          </div>
+          <h1>An independent in-game mod loader for Geometry Dash 2.2091.</h1>
+          <p class="lead">
+            Crimsonter replaces Geode's in-game menu and mod index with its own matte charcoal &amp; crimson
+            interface connected directly to the Crimsonter Server. Upload <code>.crim</code> or <code>.geode</code>
+            mods here and install them straight inside Geometry Dash — with zero Geode index clutter.
+          </p>
+          <div class="hero-cta">
+            <a href="downloads/Crimsonter-Installer.exe" download class="btn btn-primary">Download Crimsonter-Installer.exe (GD 2.2091)</a>
+            <a href="#upload" class="btn btn-secondary">Upload a Mod</a>
+          </div>
+          <dl class="hero-meta">
+            <div>
+              <dt>Game Target</dt>
+              <dd>Geometry Dash 2.2091</dd>
+            </div>
+            <div>
+              <dt>Supported Formats</dt>
+              <dd>.crim &amp; .geode</dd>
+            </div>
+            <div>
+              <dt>Mod Index</dt>
+              <dd>100% Crimsonter Only</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="emblem-card">
+            <div class="emblem-header">
+              <span class="mono-label">CRIMSONTER PLATFORM</span>
+              <span class="mono-label accent" id="heroServerStatus">SERVER ONLINE</span>
+            </div>
+            <div class="emblem-stage">
+              <img src="assets/crimsonter-logo.svg" alt="Crimsonter sharp vector monogram badge" width="168" height="168" />
+            </div>
+            <div class="emblem-swatches">
+              <div class="swatch"><span style="background:#111114"></span><code>#111114</code></div>
+              <div class="swatch"><span style="background:#1C1B21"></span><code>#1C1B21</code></div>
+              <div class="swatch"><span style="background:#C2202E"></span><code>#C2202E</code></div>
+              <div class="swatch"><span style="background:#F2F0EE"></span><code>#F2F0EE</code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Crimsonter Mod Registry -->
+    <section id="registry" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="mono-label">COMMUNITY REGISTRY</span>
+            <h2>Crimsonter Mods Server</h2>
+          </div>
+          <div class="format-filter" role="group" aria-label="Filter by format">
+            <button type="button" class="toggle-btn active" data-format="all">All</button>
+            <button type="button" class="toggle-btn" data-format="crim">.crim</button>
+            <button type="button" class="toggle-btn" data-format="geode">.geode</button>
+          </div>
+        </div>
+
+        <div class="registry-bar">
+          <input type="search" id="registrySearch" class="registry-search" placeholder="Search uploaded .crim and .geode mods..." aria-label="Search mods" />
+          <div class="registry-meta">
+            <span class="mono-label" id="registryCount">0 mods on server</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshRegistryBtn">Refresh</button>
+          </div>
+        </div>
+
+        <div id="registryGrid" class="registry-grid"></div>
+      </div>
+    </section>
+
+    <!-- Upload .crim or .geode Mod -->
+    <section id="upload" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="mono-label">PUBLISH TO SERVER</span>
+            <h2>Upload your .crim or .geode mod</h2>
+          </div>
+        </div>
+
+        <div class="upload-layout">
+          <form id="uploadForm" class="upload-form" novalidate>
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="modFileInput" accept=".crim,.geode" hidden />
+              <div class="dropzone-inner">
+                <span class="mono-label accent">DROP PACKAGE HERE</span>
+                <p id="dropzoneLabel">Drag &amp; drop a <code>.crim</code> or <code>.geode</code> file, or click to browse</p>
+                <span class="dropzone-hint">Max 50 MB · Immediately playable in Crimsonter Launcher</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="modName">Mod Name</label>
+                <input type="text" id="modName" required placeholder="e.g. Crimson Physics" />
+              </div>
+              <div class="field">
+                <label for="modAuthor">Author</label>
+                <input type="text" id="modAuthor" required placeholder="Your username" />
+              </div>
+            </div>
+
+            <div class="form-row three">
+              <div class="field">
+                <label for="modId">Mod ID <span class="opt">(optional)</span></label>
+                <input type="text" id="modId" placeholder="auto-generated" />
+              </div>
+              <div class="field">
+                <label for="modVersion">Version</label>
+                <input type="text" id="modVersion" value="1.0.0" required />
+              </div>
+              <div class="field">
+                <label for="modGdVersion">GD Version</label>
+                <input type="text" id="modGdVersion" value="2.2091" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="modDesc">Description</label>
+              <textarea id="modDesc" rows="3" placeholder="What does your mod do?"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Publish to Crimsonter Server</button>
+              <span class="upload-feedback" id="uploadFeedback" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <aside class="upload-aside">
+            <h3>How publishing works</h3>
+            <ul>
+              <li><strong>No Geode Index clutter:</strong> Only mods uploaded here appear in the Crimsonter Launcher store.</li>
+              <li><strong>Both formats welcome:</strong> Upload native <code>.crim</code> packages or compatible <code>.geode</code> builds for GD 2.2091.</li>
+              <li><strong>Instant sync:</strong> The moment you click Publish, every player with the Crimsonter Launcher can search, install, and launch your mod.</li>
+              <li><strong>Share with anyone:</strong> Run <code>node server/index.js</code> on any host (Render, Railway, Fly.io, VPS) and paste your server URL into the launcher.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Launcher Features -->
+    <section id="launcher" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="mono-label">DESKTOP LAUNCHER</span>
+            <h2>Built from the ground up — not Geode's menu</h2>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <article class="feature-card">
+            <span class="card-index">01</span>
+            <h3>Brand-New Standalone Launcher UI</h3>
+            <p>
+              Manage mods, browse the Crimsonter Store, and launch Geometry Dash 2.2091 from a dedicated
+              matte charcoal &amp; crimson desktop app with sidebar navigation.
+            </p>
+            <div class="card-meta"><code>Crimsonter-Launcher.exe</code></div>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-index">02</span>
+            <h3>Isolated Mod Directory</h3>
+            <p>
+              Stores your mods in <code>crimsonter\mods\</code> instead of pulling in old Geode mods
+              like Globed or Node IDs. Only the mods you install in Crimsonter are loaded.
+            </p>
+            <div class="card-meta"><code>&lt;GD Folder&gt;\crimsonter\mods\</code></div>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-index">03</span>
+            <h3>Native .crim &amp; .geode Loader</h3>
+            <p>
+              Import local <code>.crim</code> or <code>.geode</code> files, toggle them on or off before
+              launching, or download directly from the live Crimsonter Server.
+            </p>
+            <div class="card-meta"><code>.crim · .geode</code></div>
+          </article>
+
+          <article class="feature-card">
+            <span class="card-index">04</span>
+            <h3>GD 2.2091 Ready</h3>
+            <p>
+              Auto-detects your Steam Geometry Dash folder, targets GD 2.2091, and lets you switch
+              between your local server and any public Crimsonter registry URL.
+            </p>
+            <div class="card-meta"><code>Target: GD 2.2091</code></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Source & License -->
+    <section id="license" class="section border-top">
+      <div class="container license-grid">
+        <div>
+          <span class="mono-label">LEGAL &amp; OPEN SOURCE</span>
+          <h2>Open source under BSL-1.0</h2>
+          <p class="lead-sm">
+            Crimsonter is an open-source launcher, registry, and loader fork built legally under the
+            <strong>Boost Software License 1.0 (BSL-1.0)</strong>, with full attribution to the upstream
+            Geode SDK runtime.
+          </p>
+        </div>
+        <div class="license-card">
+          <h4>License Summary (BSL-1.0)</h4>
+          <ul>
+            <li>Free to use, modify, host, and distribute</li>
+            <li>Preserves upstream <code>LICENSE.txt</code> and Geode Team credits</li>
+            <li>Not affiliated with RobTop Games or the Geode Team</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="brand-small">
+        <img src="assets/crimsonter-logo.svg" alt="" width="22" height="22" />
+        <span>CRIMSONTER</span>
+      </div>
+      <p class="footer-note">
+        Crimsonter Launcher &amp; Registry (BSL-1.0). Geometry Dash is a trademark of RobTop Games.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

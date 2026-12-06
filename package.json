@@ -1,0 +1,12 @@
+{
+  "name": "crimsonter-server",
+  "version": "1.0.0",
+  "description": "Crimsonter In-Game Mod Registry & Website (GD 2.2091)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
