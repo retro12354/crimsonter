@@ -4,6 +4,4 @@ installer-build/
 launcher/
 Crimsonter-Installer.exe
 Crimsonter-Launcher.exe
-server/uploads/*
-!server/uploads/.gitkeep
 node_modules/

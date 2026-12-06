@@ -39,7 +39,9 @@ function readDb() {
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    // Only expose mods whose package file actually exists on disk (prevents 404 downloads)
+    return parsed.filter((m) => m && m.fileName && fs.existsSync(path.join(UPLOADS_DIR, m.fileName)));
   } catch {
     return [];
   }
