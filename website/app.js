@@ -187,3 +187,82 @@ uploadForm.addEventListener('submit', async (e) => {
 });
 
 loadRegistry();
+
+// =============================================================================
+// .geode <-> .crim Instant Converter (Client-side, zero upload needed)
+// =============================================================================
+const convDropzone = document.getElementById('convDropzone');
+const convFileInput = document.getElementById('convFileInput');
+const convDropLabel = document.getElementById('convDropLabel');
+const convInfo = document.getElementById('convInfo');
+const convDownloadBtn = document.getElementById('convDownloadBtn');
+const convSendUploadBtn = document.getElementById('convSendUploadBtn');
+
+let convSourceFile = null;
+let convTargetExt = null;
+let convTargetName = null;
+
+function selectConverterFile(file) {
+  if (!file) return;
+  const lower = file.name.toLowerCase();
+  if (!lower.endsWith('.geode') && !lower.endsWith('.crim')) {
+    convInfo.textContent = 'Please select a .geode or .crim file.';
+    convDownloadBtn.disabled = true;
+    convSendUploadBtn.disabled = true;
+    return;
+  }
+
+  convSourceFile = file;
+  if (lower.endsWith('.geode')) {
+    convTargetExt = '.crim';
+    convTargetName = file.name.slice(0, -6) + '.crim';
+  } else {
+    convTargetExt = '.geode';
+    convTargetName = file.name.slice(0, -5) + '.geode';
+  }
+
+  convDropzone.classList.add('has-file');
+  convDropLabel.innerHTML = `Ready: <strong>${escapeHtml(file.name)}</strong> &rarr; <strong>${escapeHtml(convTargetName)}</strong>`;
+  convInfo.textContent = `${formatBytes(file.size)} · Output: ${convTargetName}`;
+  convDownloadBtn.textContent = `Convert to ${convTargetExt} & Download`;
+  convDownloadBtn.disabled = false;
+  convSendUploadBtn.disabled = false;
+}
+
+if (convDropzone) {
+  convDropzone.addEventListener('click', () => convFileInput.click());
+  convFileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) selectConverterFile(e.target.files[0]);
+  });
+  convDropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    convDropzone.classList.add('dragover');
+  });
+  convDropzone.addEventListener('dragleave', () => convDropzone.classList.remove('dragover'));
+  convDropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    convDropzone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) selectConverterFile(e.dataTransfer.files[0]);
+  });
+
+  convDownloadBtn.addEventListener('click', () => {
+    if (!convSourceFile || !convTargetName) return;
+    const blob = new Blob([convSourceFile], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = convTargetName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    convInfo.textContent = `Converted & downloaded ${convTargetName}!`;
+  });
+
+  convSendUploadBtn.addEventListener('click', () => {
+    if (!convSourceFile || !convTargetName) return;
+    const convertedFile = new File([convSourceFile], convTargetName, { type: 'application/octet-stream' });
+    setSelectedFile(convertedFile);
+    document.getElementById('upload').scrollIntoView({ behavior: 'smooth' });
+  });
+}

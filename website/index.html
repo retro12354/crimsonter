@@ -21,6 +21,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#registry">Mod Registry</a>
         <a href="#upload">Upload Mod</a>
+        <a href="#converter">Converter</a>
         <a href="#launcher">Launcher</a>
         <a href="#license">Open Source</a>
       </nav>
@@ -179,6 +180,38 @@
               <li><strong>Share with anyone:</strong> Run <code>node server/index.js</code> on any host (Render, Railway, Fly.io, VPS) and paste your server URL into the launcher.</li>
             </ul>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- .geode <-> .crim Converter -->
+    <section id="converter" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="mono-label">FORMAT UTILITY</span>
+            <h2>Convert .geode &harr; .crim</h2>
+          </div>
+          <span class="mono-label">INSTANT · IN-BROWSER</span>
+        </div>
+
+        <div class="converter-card">
+          <div class="dropzone" id="convDropzone">
+            <input type="file" id="convFileInput" accept=".geode,.crim" hidden />
+            <div class="dropzone-inner">
+              <span class="mono-label accent">DROP .GEODE OR .CRIM FILE</span>
+              <p id="convDropLabel">Drag &amp; drop any <code>.geode</code> or <code>.crim</code> file, or click to select</p>
+              <span class="dropzone-hint">Automatically converts .geode &rarr; .crim or .crim &rarr; .geode</span>
+            </div>
+          </div>
+
+          <div class="converter-bar">
+            <div class="converter-info" id="convInfo">No file selected.</div>
+            <div class="converter-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="convSendUploadBtn" disabled>Send to Upload Form</button>
+              <button type="button" class="btn btn-primary btn-sm" id="convDownloadBtn" disabled>Convert &amp; Download</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
