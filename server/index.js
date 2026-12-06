@@ -6,6 +6,58 @@ const crypto = require('crypto');
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4173;
 const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 
+// Owner authentication (set OWNER_PASSWORD in Render Environment Variables to customize)
+const OWNER_EMAIL = 'itamarkushnir@gmail.com';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD || 'crimsonter-owner';
+const TOKEN_SECRET = process.env.OWNER_TOKEN_SECRET || crypto.createHash('sha256').update(`crimsonter:${OWNER_EMAIL}:${OWNER_PASSWORD}`).digest('hex');
+
+function createOwnerToken(email) {
+  const exp = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const payload = Buffer.from(JSON.stringify({ email, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyOwnerRequest(req) {
+  const auth = req.headers['authorization'] || '';
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  if (!m) return null;
+  const parts = m[1].trim().split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || data.email !== OWNER_EMAIL || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function readJsonBody(req, maxBytes = 16 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (c) => {
+      total += c.length;
+      if (total > maxBytes) { reject(new Error('Body too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
+      } catch {
+        reject(new Error('Invalid JSON body'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
 const ROOT_DIR = path.resolve(__dirname, '..');
 const WEBSITE_DIR = path.join(ROOT_DIR, 'website');
 const DEFAULT_LOGO_PNG = fs.existsSync(path.join(WEBSITE_DIR, 'assets', 'crimsonter-logo.png'))
@@ -57,7 +109,7 @@ function sendJson(res, status, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Mod-Name, X-Mod-Id, X-Mod-Version, X-Mod-Author, X-Mod-Gd-Version, X-Mod-Description, X-File-Name',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Mod-Name, X-Mod-Id, X-Mod-Version, X-Mod-Author, X-Mod-Gd-Version, X-Mod-Description, X-File-Name',
   });
   res.end(body);
 }
@@ -220,7 +272,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Mod-Name, X-Mod-Id, X-Mod-Version, X-Mod-Author, X-Mod-Gd-Version, X-Mod-Description, X-File-Name',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Mod-Name, X-Mod-Id, X-Mod-Version, X-Mod-Author, X-Mod-Gd-Version, X-Mod-Description, X-File-Name',
     });
     res.end();
     return;
@@ -358,6 +410,63 @@ const server = http.createServer((req, res) => {
       return;
     }
     sendJson(res, 200, { error: '', payload: toInGameMod(mod, baseUrl) });
+    return;
+  }
+
+  // =========================================================================
+  // OWNER AUTH & MOD DELETION API (/api/owner/*, DELETE /api/mods/:id)
+  // =========================================================================
+  if (req.method === 'POST' && pathname === '/api/owner/login') {
+    readJsonBody(req)
+      .then((body) => {
+        const email = String(body.email || '').trim().toLowerCase();
+        const password = String(body.password || '');
+        const passA = Buffer.from(password);
+        const passB = Buffer.from(OWNER_PASSWORD);
+        const passOk = passA.length === passB.length && crypto.timingSafeEqual(passA, passB);
+
+        if (email !== OWNER_EMAIL || !passOk) {
+          sendJson(res, 401, { error: 'Invalid owner email or passkey.' });
+          return;
+        }
+        const token = createOwnerToken(OWNER_EMAIL);
+        sendJson(res, 200, { ok: true, email: OWNER_EMAIL, token });
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/owner/me') {
+    const owner = verifyOwnerRequest(req);
+    if (!owner) {
+      sendJson(res, 401, { isOwner: false });
+      return;
+    }
+    sendJson(res, 200, { isOwner: true, email: owner.email });
+    return;
+  }
+
+  const delMatch = pathname.match(/^\/api\/mods\/([^/]+)$/);
+  if (req.method === 'DELETE' && delMatch) {
+    const owner = verifyOwnerRequest(req);
+    if (!owner) {
+      sendJson(res, 401, { error: 'Owner sign-in required to delete mods.' });
+      return;
+    }
+    const id = decodeURIComponent(delMatch[1]);
+    const mods = readDb();
+    const idx = mods.findIndex((m) => m.id === id);
+    if (idx === -1) {
+      sendJson(res, 404, { error: 'Mod not found.' });
+      return;
+    }
+    const [removed] = mods.splice(idx, 1);
+    writeDb(mods);
+    const filePath = path.join(UPLOADS_DIR, removed.fileName);
+    if (fs.existsSync(filePath)) {
+      try { fs.unlinkSync(filePath); } catch {}
+    }
+    sendJson(res, 200, { ok: true, deletedId: id, name: removed.name });
     return;
   }
 

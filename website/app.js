@@ -13,6 +13,8 @@ const uploadFeedback = document.getElementById('uploadFeedback');
 
 let activeFormat = 'all';
 let selectedFile = null;
+let ownerToken = localStorage.getItem('crimsonter_owner_token') || '';
+let isOwner = false;
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
@@ -82,7 +84,10 @@ function renderRegistry(mods) {
           <span class="tag">${formatBytes(m.size)}</span>
           <span class="tag">${m.downloads || 0} dl</span>
         </div>
-        <a href="${escapeHtml(m.downloadUrl)}" class="btn btn-primary btn-sm" download>Download</a>
+        <div class="card-action-group">
+          ${isOwner ? `<button type="button" class="btn btn-danger btn-sm owner-del-btn" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Delete</button>` : ''}
+          <a href="${escapeHtml(m.downloadUrl)}" class="btn btn-primary btn-sm" download>Download</a>
+        </div>
       </div>
     </article>
   `).join('');
@@ -266,3 +271,132 @@ if (convDropzone) {
     document.getElementById('upload').scrollIntoView({ behavior: 'smooth' });
   });
 }
+
+// =============================================================================
+// Owner Sign-In (itamarkushnir@gmail.com) & Mod Deletion
+// =============================================================================
+const ownerAuthBtn = document.getElementById('ownerAuthBtn');
+const ownerModal = document.getElementById('ownerModal');
+const ownerModalClose = document.getElementById('ownerModalClose');
+const ownerModalCancel = document.getElementById('ownerModalCancel');
+const ownerLoginForm = document.getElementById('ownerLoginForm');
+const ownerLoginFeedback = document.getElementById('ownerLoginFeedback');
+
+function updateOwnerUi() {
+  if (!ownerAuthBtn) return;
+  if (isOwner) {
+    ownerAuthBtn.textContent = 'Owner · Sign Out';
+    ownerAuthBtn.classList.add('btn-danger');
+  } else {
+    ownerAuthBtn.textContent = 'Owner Sign In';
+    ownerAuthBtn.classList.remove('btn-danger');
+  }
+}
+
+async function checkOwnerSession() {
+  if (!ownerToken) {
+    isOwner = false;
+    updateOwnerUi();
+    return;
+  }
+  try {
+    const res = await fetch('/api/owner/me', {
+      headers: { Authorization: 'Bearer ' + ownerToken },
+    });
+    const data = await res.json();
+    isOwner = Boolean(res.ok && data.isOwner);
+    if (!isOwner) {
+      ownerToken = '';
+      localStorage.removeItem('crimsonter_owner_token');
+    }
+  } catch {
+    isOwner = false;
+  }
+  updateOwnerUi();
+  loadRegistry();
+}
+
+function closeOwnerModal() {
+  ownerModal.hidden = true;
+  ownerLoginFeedback.textContent = '';
+}
+
+if (ownerAuthBtn) {
+  ownerAuthBtn.addEventListener('click', () => {
+    if (isOwner) {
+      isOwner = false;
+      ownerToken = '';
+      localStorage.removeItem('crimsonter_owner_token');
+      updateOwnerUi();
+      loadRegistry();
+    } else {
+      ownerModal.hidden = false;
+      document.getElementById('ownerEmail').focus();
+    }
+  });
+}
+
+if (ownerModalClose) ownerModalClose.addEventListener('click', closeOwnerModal);
+if (ownerModalCancel) ownerModalCancel.addEventListener('click', closeOwnerModal);
+if (ownerModal) {
+  ownerModal.addEventListener('click', (e) => {
+    if (e.target === ownerModal) closeOwnerModal();
+  });
+}
+
+if (ownerLoginForm) {
+  ownerLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('ownerEmail').value.trim();
+    const password = document.getElementById('ownerPassword').value;
+    ownerLoginFeedback.textContent = 'Signing in...';
+    ownerLoginFeedback.className = 'upload-feedback';
+
+    try {
+      const res = await fetch('/api/owner/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Sign-in failed');
+
+      ownerToken = data.token;
+      localStorage.setItem('crimsonter_owner_token', ownerToken);
+      isOwner = true;
+      ownerLoginForm.reset();
+      closeOwnerModal();
+      updateOwnerUi();
+      loadRegistry();
+    } catch (err) {
+      ownerLoginFeedback.textContent = err.message;
+      ownerLoginFeedback.className = 'upload-feedback error';
+    }
+  });
+}
+
+registryGrid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.owner-del-btn');
+  if (!btn || !isOwner) return;
+  const id = btn.dataset.id;
+  const name = btn.dataset.name || id;
+  if (!confirm(`Delete "${name}" (${id}) from the Crimsonter Server?`)) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Deleting...';
+  try {
+    const res = await fetch('/api/mods/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + ownerToken },
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Delete failed');
+    await loadRegistry();
+  } catch (err) {
+    alert(err.message);
+    btn.disabled = false;
+    btn.textContent = 'Delete';
+  }
+});
+
+checkOwnerSession();
