@@ -37,7 +37,7 @@ const MIME_TYPES = {
 
 function readDb() {
   try {
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    const raw = fs.readFileSync(DB_FILE, 'utf8').replace(/^\uFEFF/, '');
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     // Only expose mods whose package file actually exists on disk (prevents 404 downloads)
