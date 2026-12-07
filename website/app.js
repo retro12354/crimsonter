@@ -400,3 +400,38 @@ registryGrid.addEventListener('click', async (e) => {
 });
 
 checkOwnerSession();
+
+// =============================================================================
+// Mobile Detection -> Prompt to Download Crimsonter-Android.apk
+// =============================================================================
+function detectMobileAndUpdateCta() {
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)
+    || (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+
+  const banner = document.getElementById('mobileApkBanner');
+  const headerBtn = document.getElementById('headerDownloadBtn');
+  const heroPrimary = document.getElementById('heroPrimaryDownload');
+  const heroApk = document.getElementById('heroApkDownload');
+
+  if (isMobile) {
+    if (banner) banner.hidden = false;
+    if (headerBtn) {
+      headerBtn.href = 'downloads/Crimsonter-Android.apk';
+      headerBtn.textContent = 'Download APK';
+    }
+    if (heroPrimary) {
+      heroPrimary.href = 'downloads/Crimsonter-Android.apk';
+      heroPrimary.textContent = 'Download Crimsonter-Android.apk';
+    }
+    if (heroApk) {
+      heroApk.href = 'downloads/Crimsonter-Installer.exe';
+      heroApk.textContent = 'Windows Installer (.exe)';
+    }
+  } else {
+    if (banner) banner.hidden = true;
+  }
+}
+
+detectMobileAndUpdateCta();
+window.addEventListener('resize', detectMobileAndUpdateCta);

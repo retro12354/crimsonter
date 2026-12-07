@@ -5,3 +5,5 @@ launcher/
 Crimsonter-Installer.exe
 Crimsonter-Launcher.exe
 node_modules/
+android-app/
+Crimsonter-Android.apk

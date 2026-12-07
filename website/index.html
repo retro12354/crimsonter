@@ -27,12 +27,24 @@
       </nav>
       <div class="header-actions">
         <button type="button" id="ownerAuthBtn" class="btn btn-secondary btn-sm">Owner Sign In</button>
-        <a href="downloads/Crimsonter-Installer.exe" download class="btn btn-primary btn-sm">Download Installer (.exe)</a>
+        <a href="downloads/Crimsonter-Installer.exe" id="headerDownloadBtn" download class="btn btn-primary btn-sm">Download Installer (.exe)</a>
       </div>
     </div>
   </header>
 
   <main id="top">
+    <!-- Mobile APK Banner (shown automatically on mobile devices) -->
+    <div id="mobileApkBanner" class="mobile-apk-banner" hidden>
+      <div class="container mobile-apk-inner">
+        <div class="mobile-apk-copy">
+          <span class="mono-label accent">MOBILE DETECTED · ANDROID</span>
+          <strong>Download the Crimsonter Android APK</strong>
+          <span>Browse &amp; download .crim and .geode mods directly on your phone.</span>
+        </div>
+        <a href="downloads/Crimsonter-Android.apk" download class="btn btn-primary btn-sm">Download .apk</a>
+      </div>
+    </div>
+
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-grid">
@@ -48,7 +60,8 @@
             mods here and install them straight inside Geometry Dash — with zero Geode index clutter.
           </p>
           <div class="hero-cta">
-            <a href="downloads/Crimsonter-Installer.exe" download class="btn btn-primary">Download Crimsonter-Installer.exe (GD 2.2091)</a>
+            <a href="downloads/Crimsonter-Installer.exe" id="heroPrimaryDownload" download class="btn btn-primary">Download Crimsonter-Installer.exe (GD 2.2091)</a>
+            <a href="downloads/Crimsonter-Android.apk" id="heroApkDownload" download class="btn btn-secondary">Download Android APK (.apk)</a>
             <a href="#upload" class="btn btn-secondary">Upload a Mod</a>
           </div>
           <dl class="hero-meta">

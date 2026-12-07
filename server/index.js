@@ -83,6 +83,7 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.exe': 'application/octet-stream',
+  '.apk': 'application/vnd.android.package-archive',
   '.crim': 'application/octet-stream',
   '.geode': 'application/octet-stream',
 };
@@ -642,7 +643,7 @@ const server = http.createServer((req, res) => {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Content-Length': stat.size,
     };
-    if (ext === '.exe') {
+    if (ext === '.exe' || ext === '.apk') {
       headers['Content-Disposition'] = `attachment; filename="${path.basename(fullPath)}"`;
     }
     res.writeHead(200, headers);
