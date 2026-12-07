@@ -501,6 +501,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Self-updater metadata for in-game Crimsonter UI (both Windows PC & Android)
+  if (req.method === 'GET' && pathname === '/api/crimsonter/latest') {
+    const coreFile = path.join(WEBSITE_DIR, 'downloads', 'crimsonter.core.geode');
+    const available = fs.existsSync(coreFile);
+    sendJson(res, 200, {
+      version: '1.1.0',
+      changelog: 'Fixed level-open crash on mobile & PC + added 1-click automatic in-game updates!',
+      downloadUrl: '/downloads/crimsonter.core.geode',
+      available,
+      universal: true,
+    });
+    return;
+  }
+
   if (req.method === 'POST' && pathname === '/api/mods/upload') {
     const chunks = [];
     let totalBytes = 0;
